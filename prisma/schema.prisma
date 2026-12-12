@@ -1,0 +1,73 @@
+generator client {
+  provider = "prisma-client-js"
+}
+
+datasource db {
+  provider = "sqlite"
+  url      = env("DATABASE_URL")
+}
+
+model User {
+  id            String         @id @default(cuid())
+  email         String         @unique
+  name          String?
+  passwordHash  String
+  createdAt     DateTime       @default(now())
+  updatedAt     DateTime       @updatedAt
+  profile       Profile?
+  savedSearches SavedSearch[]
+  jobResults    JobResult[]
+}
+
+model Profile {
+  id              String   @id @default(cuid())
+  userId          String   @unique
+  user            User     @relation(fields: [userId], references: [id], onDelete: Cascade)
+  fullName        String
+  title           String?
+  summary         String?
+  skills          String
+  experienceYears Int?
+  location        String?
+  preferredAreas  String?
+  cvText          String?
+  cvFileName      String?
+  createdAt       DateTime @default(now())
+  updatedAt       DateTime @updatedAt
+}
+
+model SavedSearch {
+  id          String   @id @default(cuid())
+  userId      String
+  user        User     @relation(fields: [userId], references: [id], onDelete: Cascade)
+  name        String
+  query       String
+  location    String?
+  remoteOk    Boolean  @default(true)
+  hybridOk    Boolean  @default(true)
+  keywords    String?
+  lastRunAt   DateTime?
+  createdAt   DateTime @default(now())
+  results     JobResult[]
+}
+
+model JobResult {
+  id            String       @id @default(cuid())
+  userId        String
+  user          User         @relation(fields: [userId], references: [id], onDelete: Cascade)
+  searchId      String?
+  search        SavedSearch? @relation(fields: [searchId], references: [id], onDelete: SetNull)
+  title         String
+  company       String?
+  location      String?
+  url           String
+  description   String?
+  source        String?
+  matchScore    Float?
+  matchReasons  String?
+  isSaved       Boolean      @default(false)
+  isApplied     Boolean      @default(false)
+  postedAt      DateTime?
+  scrapedAt     DateTime     @default(now())
+  createdAt     DateTime     @default(now())
+}
